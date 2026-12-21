@@ -16,6 +16,7 @@ function plate(l,p){
     :`<span class="plate"><span class="strip"><span>${p.s[0]}</span><span dir="ltr">${p.s[1]}</span></span><span class="nums${p.wide?' w':''}" style="--n:${Math.max([...p.w].length,3)}"><span>${[...digits(p.n)].map(c=>`<i>${esc(c)}</i>`).join('')}</span><span>${esc([...p.w].join(' '))}</span></span></span>`;
   const side=(x,r='')=>`<span class="eu${r}">${x}</span>`;
   const b={en:side(uk+'<b>UK</b>')+tx,es:side(eu+'<b>E</b>')+tx,it:side(eu+'<b>I</b>')+tx+side('<em>26</em><b>YH</b>',' r'),fr:side(eu+'<b>F</b>')+tx+side(`<em>YH</em><b>${p.r}</b>`,' r'),
+    de:side(eu+'<b>D</b>')+(p.c?`<span class="tx" style="--n:${Math.max([...p.c,...p.d].length+3,9)}">${esc(p.c)}<span class="seal"><i></i><i></i></span>${esc(p.d)}</span>`:tx)+'<i class="flag"></i>',
     ru:tx+`<span class="reg"><b>${p.r}</b><span>RUS<i></i></span></span>`}[l];
   return `<span class="hold"><span class="pl ${l}">${b}</span><span class="frame">${esc(p.f)}</span></span>`;
 }
@@ -23,13 +24,13 @@ function plate(l,p){
 let D=JSON.parse($('#base').textContent);
 const ACC=[['Instagram','إنستجرام','ig','إنس','IG','NST'],['TikTok','تيك توك','tt','تيك','TT','TKT'],['YouTube','يوتيوب','yt','يوت','YT','YTB'],['Facebook','فيسبوك','','فيس','FB','FBK']];
 const short=n=>n<1e5?String(n):Math.floor(n/1000)+'K';
-const accPlate=(l,[en,ar,s,w,k,k3],c=s&&short(D.foll[s]))=>plate(l,{f:en,s:[ar,en],n:c||'YH',w,r:k,
-  t:{ar:'',en:c?`${k} ${c}`:`${k} YH`,es:c?`${c.padStart(4,0)} ${k3}`:`YH ${k3}`,it:c?`${k} ${c} YH`:`${k} YH`,fr:c?`${k}-${c}-YH`:`${k}-YH`,ru:c?`У ${c} Н`:'УН'}[l]});
+const accPlate=(l,[en,ar,s,w,k,k3],c=s&&short(D.foll[s]))=>plate(l,{f:en,s:[ar,en],n:c||'YH',w,r:k,c:k,d:c?`YH ${c}`:'YH',
+  t:{ar:'',en:c?`${k} ${c}`:`${k} YH`,es:c?`${c.padStart(4,0)} ${k3}`:`YH ${k3}`,it:c?`${k} ${c} YH`:`${k} YH`,fr:c?`${k}-${c}-YH`:`${k}-YH`,ru:c?`У ${c} Н`:'УН',de:k}[l]});
 const MAIL='carsbyheikal@gmail.com';
 const mailPlate=l=>plate(l,{mail:MAIL,t:MAIL.toUpperCase(),f:'Ads & Collabs',r:'AD'});
 function minePlate(l){
   const v=(typed||T[l].who).trim()||T[l].who,num=(v.match(/[\d٠-٩]/g)||[]).join('').slice(0,4),w=v.replace(/[\d٠-٩\s]/g,'');
-  return plate(l,{f:'@usfheikal',s:['مصر','EGYPT'],n:num||'26',w:w||'يه',wide:true,r:l==='ru'?'26':'YH',t:v.toLocaleUpperCase(l==='ar'?'ar':l)});
+  return plate(l,{f:'@usfheikal',s:['مصر','EGYPT'],n:num||'26',w:w||'يه',wide:true,r:l==='ru'?'26':'YH',t:v.toLocaleUpperCase(l),c:'YH',d:v.toLocaleUpperCase(l)});
 }
 const mounts=$$('.mount'),draw=(m,l)=>m.innerHTML=m.dataset.p==='mine'?minePlate(l):m.dataset.p==='mail'?mailPlate(l):accPlate(l,ACC[m.dataset.p]);
 let timers=[];
@@ -44,7 +45,7 @@ function swap(l){
 }
 
 /* ---- languages ---- */
-const unit={ar:' ألف',en:'K',es:' mil',it:' mila',fr:' k',ru:' тыс.'},mega={ar:' مليون',en:'M',es:' M',it:' mln',fr:' M',ru:' млн'};
+const unit={ar:' ألف',en:'K',es:' mil',it:' mila',fr:' k',ru:' тыс.',de:' Tsd.'},mega={ar:' مليون',en:'M',es:' M',it:' mln',fr:' M',ru:' млн',de:' Mio.'};
 const whole=n=>(+n).toLocaleString(L==='ar'?'en':L);
 const big=n=>{n=+n||0;if(n<1000)return whole(Math.round(n));const m=n>=1e6,s=String(Math.floor(n/(m?1e5:100))/10);return(L==='ar'||L==='en'?s:s.replace('.',','))+(m?mega:unit)[L]};
 const day=(s,y)=>new Intl.DateTimeFormat(L==='ar'?'ar-EG-u-nu-latn':L==='en'?'en-GB':L,{day:'numeric',month:'long',...(y&&{year:'numeric'}),timeZone:'UTC'}).format(new Date(s+'T00:00Z'));
@@ -78,7 +79,7 @@ function wall(){
 let watch;
 addEventListener('claude:export',e=>e.detail.setRows('#wall',D.vids.map(v=>({video:title(v),date:v.date,instagram:String(D.ig[v.id]||''),youtube:String(D.yt[v.yt]||''),link:`https://www.instagram.com/reel/${v.id}/`}))));
 
-const code={ar:'EG',en:'UK',es:'E',it:'I',fr:'F',ru:'RUS'};
+const code={ar:'EG',en:'UK',es:'E',it:'I',fr:'F',ru:'RUS',de:'D'};
 function setLang(l,first){
   if(!T[l]||l===L&&!first)return;
   const same=l===L;L=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
@@ -205,12 +206,25 @@ $('#more').addEventListener('click',()=>{all=true;wall()});
 const cp=$('#copy');
 cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(MAIL);cp.textContent=T[L].copied}catch{getSelection().selectAllChildren($('#mail'));cp.textContent=T[L].sel}setTimeout(()=>say(cp),2500)});
 
-/* ---- start: link hash, then last choice, then where the visitor is ---- */
+/* ---- the visitor's country, read from the device's time zone: no permission, no tracking ---- */
+const HERE={
+ar:/^Africa\/(Cairo|Algiers|Tunis|Tripoli|Casablanca|El_Aaiun|Khartoum|Nouakchott|Djibouti)|^Asia\/(Riyadh|Dubai|Kuwait|Qatar|Bahrain|Muscat|Aden|Baghdad|Amman|Beirut|Damascus|Gaza|Hebron)/,
+de:/^Europe\/(Berlin|Busingen|Vienna|Vaduz|Zurich)/,
+fr:/^Europe\/(Paris|Monaco|Brussels|Luxembourg|Zurich)|^Africa\/(Dakar|Abidjan|Bamako|Ouagadougou|Niamey|Libreville|Brazzaville|Douala|Bangui|Conakry|Lome|Porto-Novo|Kinshasa|Lubumbashi)|^America\/(Martinique|Guadeloupe|Cayenne|Port-au-Prince)|^Indian\/(Reunion|Antananarivo|Mayotte)|^Pacific\/(Tahiti|Noumea)/,
+it:/^Europe\/(Rome|Vatican|San_Marino|Zurich)/,
+es:/^Europe\/Madrid|^Atlantic\/Canary|^Africa\/Ceuta|^America\/(Mexico_City|Tijuana|Monterrey|Cancun|Merida|Chihuahua|Ciudad_Juarez|Hermosillo|Mazatlan|Bogota|Lima|Santiago|Punta_Arenas|Argentina|Buenos_Aires|Cordoba|Caracas|La_Paz|Guayaquil|Asuncion|Montevideo|Panama|Costa_Rica|Guatemala|Managua|Tegucigalpa|El_Salvador|Havana|Santo_Domingo|Puerto_Rico)/,
+ru:/^Europe\/(Moscow|Kaliningrad|Samara|Volgograd|Saratov|Ulyanovsk|Astrakhan|Kirov|Minsk)|^Asia\/(Yekaterinburg|Omsk|Novosibirsk|Novokuznetsk|Barnaul|Tomsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr)/};
+function guess(){
+  const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',mine=(navigator.languages||[navigator.language||'']).map(x=>x.slice(0,2)),here=Object.keys(HERE).filter(l=>HERE[l].test(z));
+  return mine.find(l=>here.includes(l))||here[0]||mine.find(l=>T[l])||'en';
+}
+
+/* ---- start: link hash, then the visitor's own last choice, then the country ---- */
 function boot(d){
   if(d?.name){typed=d.name;nm.value=d.name}
   let saved;try{saved=localStorage.getItem('yh-lang')}catch{}
-  const h=location.hash.slice(1),z=Intl.DateTimeFormat().resolvedOptions().timeZone||'',arab=/Cairo|Riyadh|Dubai|Kuwait|Qatar|Bahrain|Muscat|Aden|Baghdad|Amman|Beirut|Damascus|Gaza|Hebron|Khartoum|Tripoli|Tunis|Algiers|Casablanca/.test(z),n=(navigator.language||'').slice(0,2);
-  setLang(T[h]?h:d?.lang||(T[saved]?saved:arab?'ar':T[n]?n:'en'),true);
+  const h=location.hash.slice(1);
+  setLang(T[h]?h:d?.lang||(T[saved]?saved:guess()),true);
   if(typed)draw($('#mine'),L);
   fetch('data.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||!Array.isArray(d.vids)||d.updated<D.updated)return;const old=JSON.stringify(D.foll);D=d;words();wall();

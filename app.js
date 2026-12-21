@@ -83,7 +83,8 @@ function setLang(l,first){
   if(!T[l]||l===L&&!first)return;
   const same=l===L;L=l;root.lang=l;root.dir=l==='ar'?'rtl':'ltr';
   words();wall();
-  if(!same){if(first)mounts.forEach(m=>draw(m,l));else{swap(l);if(!calm){document.body.classList.remove('turn');void document.body.offsetWidth;document.body.classList.add('turn')}}
+  if(first)mounts.forEach(m=>draw(m,l));
+  if(!same){if(!first){swap(l);if(!calm){document.body.classList.remove('turn');void document.body.offsetWidth;document.body.classList.add('turn')}}
     if(!typed)$('#nm').value=T[l].who;
     dust();$('#after').textContent=cranked?T[l].after:''}
   $('#lang b').textContent=code[l];$('#lang').dataset.c=l;

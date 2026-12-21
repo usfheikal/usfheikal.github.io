@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://usfheikal.github.io/sitemap.xml

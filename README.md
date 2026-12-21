@@ -1,2 +1,3 @@
-# usfheikal.github.io
-Youssef Heikal (usfheikal) | يوسف هيكل - personal site
+# Youssef Heikal | يوسف هيكل
+
+Personal site: https://usfheikal.github.io/

@@ -55,7 +55,7 @@ const tr=k=>T[L][k]??T.en[k];
 function say(e){const k=e.dataset.t;e.textContent=tr(k).replace('{i}',whole(D.foll[e.dataset.i])).replace('{n}',whole(D.ytVideos))}
 /* data-n="stat:ig", "ig:<reel>", "yt:<short>" or "sum:<reel>:<short>" */
 function tell(e){const[k,i,y]=e.dataset.n.split(':');e.textContent=k==='sum'?tr('views').replace('{a}',big(sum(i,y))):big(k==='stat'?D.stat[i]:D[k][i])}
-function words(){$$('[data-t]').forEach(say);$$('[data-n]').forEach(tell);$('#asof').textContent=tr('asof').replace('{d}',day(D.updated,true)).replace(/\.\.$/,'.')}
+function words(){$$('[data-t]').forEach(say);$$('[data-n]').forEach(tell);$('#asof').textContent=tr('asof').replace('{d}',day(D.updated,true)).replace(/\.\.$/,'.');stories()}
 
 /* ---- video cards, built from D ---- */
 const pic={};for(const c of $$('#wall .card'))pic[c.dataset.id]=c.querySelector('img').src;
@@ -76,6 +76,28 @@ function wall(){
   $('#fresh').replaceChildren(...[...D.vids].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4).map(v=>card(v,true)));
   watch?.();
 }
+/* ---- story ads, from D.stories: the video plays here, because a story leaves the app after a day ---- */
+const vw=$('#viewer'),vid=vw.querySelector('video');
+const was=s=>tr('stO').replace('{p}',tr(s.on==='tt'?'TK':'IG'));
+function stories(){
+  $$('.ad.st').forEach(e=>e.remove());
+  $('.ads').prepend(...[...(D.stories||[])].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>{
+    const c=el('article','ad st'),r=el('button','ring'),m=el('img'),x=el('div'),h=el('h3'),k=el('div','lk'),w=el('button','see',tr('stW')),name=s.name[L]||s.name.en||s.name.ar;
+    m.src=s.img;m.alt='';m.width=360;m.height=640;m.loading='lazy';r.setAttribute('aria-label',tr('stW')+': '+name);
+    r.append(m,el('i','tri'));h.append(el('bdi','',name));k.append(w);
+    for(const b of[r,w]){b.type='button';b.addEventListener('click',()=>play(s,name))}
+    x.append(h,el('p','',s.t[L]||s.t.en||s.t.ar),el('p','num',was(s)+' · '+day(s.date).replace(/ /g,'\u00a0')),k);c.append(r,x);return c;
+  }));
+}
+function play(s,name){
+  if(eng)stopEng();
+  vw.querySelector('b').textContent=name;vw.querySelector('small').textContent=was(s);vw.querySelector('button').setAttribute('aria-label',tr('stX'));
+  vid.poster=s.img;vid.src=s.src;vw.showModal();vid.play().catch(()=>{});
+}
+vw.querySelector('button').addEventListener('click',()=>vw.close());
+vw.addEventListener('click',e=>{if(e.target===vw)vw.close()});
+vw.addEventListener('close',()=>{vid.pause();vid.removeAttribute('src');vid.load()});
+
 let watch;
 addEventListener('claude:export',e=>e.detail.setRows('#wall',D.vids.map(v=>({video:title(v),date:v.date,instagram:String(D.ig[v.id]||''),youtube:String(D.yt[v.yt]||''),link:`https://www.instagram.com/reel/${v.id}/`}))));
 

@@ -198,5 +198,27 @@
 },
 "img": "covers/DhGTWLHtOer.webp"
 }
+],
+"stories": [
+{
+"id": "4060011369872129414",
+"date": "2026-12-25",
+"on": "ig",
+"src": "stories/4060011369872129414.mp4",
+"img": "stories/4060011369872129414.webp",
+"name": {
+"ar": "بصمة عطر",
+"en": "Basmat 3tr"
+},
+"t": {
+"ar": "إعلان عطور في السريع.",
+"en": "A quick perfume ad.",
+"es": "Un anuncio rápido de perfumes.",
+"it": "Uno spot veloce di profumi.",
+"fr": "Une petite pub express pour des parfums.",
+"ru": "Короткая реклама парфюма.",
+"de": "Eine kurze Parfümwerbung."
+}
+}
 ]
 }
